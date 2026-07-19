@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <title>Liquid Glass UI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    .liquid-glass {
+      background: rgba(255,255,255,0.01);
+      background-blend-mode: luminosity;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: none;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);
+      position: relative; overflow: hidden;
+    }
+    .liquid-glass::before {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.4px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      pointer-events: none;
+    }
+    .glass-card {
+      background: rgba(255,255,255,0.05); backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08);
+      position: relative; overflow: hidden;
+    }
+    @keyframes blurFadeUp {
+      from { opacity: 0; filter: blur(20px); transform: translateY(40px); }
+      to { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+    .animate-blur-fade-up { opacity: 0; animation: blurFadeUp 1s ease-out forwards; }
+    .blur-overlay {
+      position: fixed; inset: 0; backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      mask-image: linear-gradient(to top, black 0%, transparent 45%);
+      -webkit-mask-image: linear-gradient(to top, black 0%, transparent 45%);
+      pointer-events: none; z-index: 1;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(28px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .popup-in { animation: popIn 0.45s cubic-bezier(0.18,0.89,0.32,1.08) forwards; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide-up { opacity: 0; animation: fadeSlideUp 0.6s ease-out forwards; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-ring { width: 32px; height: 32px; border: 2px solid rgba(255,255,255,0.1); border-top-color: rgba(255,255,255,0.8); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    #loadingScreen { transition: opacity 0.6s ease-out; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div id="loadingScreen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black" style="opacity:1">
+    <div class="loader-ring mb-4"></div>
+    <p class="text-white/40 text-xs tracking-widest animate-pulse">Loading</p>
+  </div>
+  <video id="bgVideo" class="fixed inset-0 w-full h-full object-cover z-0" autoplay loop muted playsinline>
+    <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260406_094145_4a271a6c-3869-4f1c-8aa7-aeb0cb227994.mp4" type="video/mp4">
+  </video>
+  <div class="blur-overlay"></div>
+  <section class="relative z-10 min-h-screen flex flex-col justify-center pb-8">
+    <div class="absolute top-0 left-0 right-0 flex items-center justify-between px-4 sm:px-6 md:px-12 pt-6 md:pt-8">
+      <div class="animate-blur-fade-up" style="animation-delay: 0ms">
+        <span class="text-white font-bold text-xl md:text-2xl tracking-tight">Liquid Glass</span>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btnRecommend" class="inline-flex items-center gap-2 rounded-full liquid-glass px-4 py-2 text-white/90 text-sm font-medium animate-blur-fade-up" style="animation-delay: 350ms">
+          <i data-lucide="sparkles" class="w-[18px] h-[18px]"></i>
+          <span class="hidden sm:inline">Recommend</span>
+        </button>
+        <a href="#" class="inline-flex items-center gap-2 rounded-full liquid-glass px-4 py-2 text-white/90 text-sm animate-blur-fade-up" style="animation-delay: 400ms">
+          <i data-lucide="user" class="w-[18px] h-[18px]"></i>
+          <span class="hidden sm:inline">Profile</span>
+        </a>
+      </div>
+    </div>
+    <div class="px-4 sm:px-6 md:px-12 pb-8 md:pb-16">
+      <div class="max-w-4xl mx-auto">
+        <div>
+          <h1 class="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-normal tracking-tight text-white mb-4 md:mb-6 animate-blur-fade-up" style="animation-delay: 300ms; letter-spacing: -0.04em;">
+            Step Through.<br>Work Smarter.
+          </h1>
+          <p class="text-base sm:text-lg md:text-xl text-gray-400 mb-6 md:mb-12 max-w-2xl animate-blur-fade-up" style="animation-delay: 500ms">
+            A voyage through forgotten realms, where past and future intertwine.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+            <a href="#" class="inline-flex items-center gap-2 bg-white text-black rounded-full font-medium px-6 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base hover:bg-gray-200 transition-colors animate-blur-fade-up" style="animation-delay: 500ms">
+              <i data-lucide="play" class="w-[18px] h-[18px] fill-black"></i>
+              Get Started
+            </a>
+            <a href="#" class="inline-flex items-center gap-2 rounded-full font-medium liquid-glass px-6 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base text-white/90 animate-blur-fade-up" style="animation-delay: 600ms">
+              Learn More
+              <i data-lucide="chevron-right" class="w-[18px] h-[18px]"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="relative z-10 py-12 md:py-20 px-4 sm:px-6 md:px-12">
+    <div class="max-w-2xl mx-auto flex flex-col gap-6 md:gap-8">
+      <div class="glass-card rounded-2xl p-5 md:p-6 animate-fade-slide-up" style="animation-delay: 0.1s">
+        <div class="flex items-center gap-2 mb-4 pb-3 border-b border-white/10">
+          <span class="w-1 h-5 bg-white/60 rounded-full"></span>
+          <h2 class="text-white font-semibold text-base">Content Cards</h2>
+          <span class="text-[10px] text-white/40 bg-white/5 px-2 py-0.5 rounded-full font-medium ml-auto">Demo</span>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div class="bg-white/5 rounded-xl p-4 border border-white/5">
+            <div class="text-sm font-semibold text-white/90 mb-1">Glass Card</div>
+            <div class="text-xs text-white/50">Dark glassmorphism with 12px backdrop blur.</div>
+          </div>
+          <div class="bg-white/5 rounded-xl p-4 border border-white/5">
+            <div class="text-sm font-semibold text-white/90 mb-1">Liquid Glass Button</div>
+            <div class="text-xs text-white/50">Gradient border glow effect on hover.</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-3 mt-3 border-t border-white/10">
+          <span class="text-sm text-white/60">Today's Pick</span>
+          <button id="btnViewAll" class="text-xs font-medium text-white/70 bg-white/10 px-3 py-1 rounded-full hover:bg-white/20 transition-all">View All →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div id="popupOverlay" class="fixed inset-0 z-30 bg-black/60 backdrop-blur-xl flex items-center justify-center px-4 py-12" style="display:none;opacity:0;transition:opacity 0.35s ease-out;">
+    <div id="popupContent" class="popup-in glass-card rounded-2xl w-full max-w-md max-h-[80vh] overflow-y-auto p-5 md:p-6" style="display:none;">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="text-white/80 font-semibold text-base">Popup Demo</span>
+          <span class="text-[10px] text-white/40 bg-white/5 px-2 py-0.5 rounded-full font-medium">Recommendation</span>
+        </div>
+        <button id="popupClose" class="w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-all text-white/60 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="flex flex-col gap-4">
+        <div class="bg-white/5 rounded-xl p-4 border border-white/5">
+          <div class="text-sm font-semibold text-white/90 mb-1">Featured Item</div>
+          <div class="text-xs text-white/50">Customize this popup with your own content.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+lucide.createIcons();
+var popupOverlay=document.getElementById('popupOverlay'),popupContent=document.getElementById('popupContent'),popupClose=document.getElementById('popupClose'),btnRecommend=document.getElementById('btnRecommend'),btnViewAll=document.getElementById('btnViewAll');
+function showPopup(){if(!popupOverlay||!popupContent)return;popupOverlay.style.display='flex';popupContent.style.display='block';requestAnimationFrame(function(){popupOverlay.style.opacity='1'});lucide.createIcons()}
+function hidePopup(){if(!popupOverlay||!popupContent)return;popupOverlay.style.opacity='0';popupContent.style.display='none';setTimeout(function(){popupOverlay.style.display='none'},350)}
+function openPopup(){showPopup()}
+if(popupClose)popupClose.addEventListener('click',hidePopup);
+if(popupOverlay)popupOverlay.addEventListener('click',function(e){if(e.target===popupOverlay)hidePopup()});
+if(btnRecommend)btnRecommend.addEventListener('click',openPopup);
+if(btnViewAll)btnViewAll.addEventListener('click',openPopup);
+document.addEventListener('contextmenu',function(e){e.preventDefault()});
+document.addEventListener('keydown',function(e){if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='J'||e.key==='C'))||(e.ctrlKey&&e.key==='U')){e.preventDefault();return false}});
+var video=document.getElementById('bgVideo');
+if(video){video.addEventListener('canplay',function(){var ls=document.getElementById('loadingScreen');if(ls){ls.style.opacity='0';setTimeout(function(){ls.style.display='none'},600)}});video.addEventListener('error',function(){var ls=document.getElementById('loadingScreen');if(ls){ls.style.opacity='0';setTimeout(function(){ls.style.display='none'},600)}})}
+setTimeout(function(){var ls=document.getElementById('loadingScreen');if(ls&&ls.style.opacity!=='0'){ls.style.opacity='0';setTimeout(function(){ls.style.display='none'},600)}},8000);
+</script>
+</body>
+</html>
